@@ -132,31 +132,61 @@
                     {{-- Séparateur --}}
                     <hr style="border-color: var(--moov-gray); margin: 24px 0;">
 
-                    {{-- Description --}}
-                    <div class="mb-4">
+                    {{-- Rapport d'intervention (texte + fichiers) --}}
+                    <div class="mb-2">
                         <h6 class="fw-bold mb-3" style="color: var(--moov-blue);">
-                            <i class="bi bi-chat-dots me-2" style="color: var(--moov-orange);"></i>
-                            Description
+                            <i class="bi bi-file-earmark-text me-2" style="color: var(--moov-orange);"></i>
+                            Rapport d'intervention
                         </h6>
-                        <div class="p-3"
-                            style="background-color: var(--moov-light); border-radius: 12px; border-left: 4px solid var(--moov-orange); white-space: pre-wrap; color: var(--moov-text); line-height: 1.6;">
-                            {{ $intervention->description ?: 'Aucune description fournie.' }}
-                        </div>
-                    </div>
 
-                    {{-- Rapport technique --}}
-                    @if ($intervention->rapport)
-                        <div>
-                            <h6 class="fw-bold mb-3" style="color: var(--moov-blue);">
-                                <i class="bi bi-file-text me-2" style="color: #198754;"></i>
-                                Rapport technique
-                            </h6>
-                            <div class="p-3"
-                                style="background-color: rgba(25, 135, 84, 0.05); border-radius: 12px; border-left: 4px solid #198754; white-space: pre-wrap; color: var(--moov-text); line-height: 1.6;">
+                        {{-- Texte du rapport --}}
+                        @if ($intervention->rapport)
+                            <div class="p-3 mb-3"
+                                style="background-color: var(--moov-light); border-radius: 12px; border-left: 4px solid var(--moov-orange); white-space: pre-wrap; color: var(--moov-text); line-height: 1.6;">
                                 {{ $intervention->rapport }}
                             </div>
-                        </div>
-                    @endif
+                        @else
+                            <div class="p-3 mb-3"
+                                style="background-color: var(--moov-light); border-radius: 12px; border-left: 4px solid var(--moov-gray); color: var(--moov-text-light); font-style: italic;">
+                                Aucun texte de rapport rédigé.
+                            </div>
+                        @endif
+
+                        {{-- Fichiers joints --}}
+                        @if (!empty($intervention->rapport_fichiers))
+                            <div>
+                                <div class="small fw-semibold mb-2" style="color: var(--moov-blue);">
+                                    <i class="bi bi-paperclip me-1"></i>
+                                    Fichiers joints ({{ count($intervention->rapport_fichiers) }})
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach ($intervention->rapport_fichiers as $fichier)
+                                        @php
+                                            $isPdf = str_contains($fichier['type'] ?? '', 'pdf');
+                                            $icon  = $isPdf ? 'bi-file-earmark-pdf text-danger' : 'bi-image text-success';
+                                            $taille = isset($fichier['taille']) ? round($fichier['taille'] / 1024, 1) . ' Ko' : '';
+                                            $url   = asset('storage/' . $fichier['chemin']);
+                                        @endphp
+                                        <a href="{{ $url }}" target="_blank" class="text-decoration-none d-flex align-items-center gap-2 p-2"
+                                            style="background: var(--moov-light); border: 1px solid var(--moov-gray); border-radius: 10px; font-size: 0.82rem; transition: all 0.2s;"
+                                            onmouseover="this.style.borderColor='var(--moov-orange)'"
+                                            onmouseout="this.style.borderColor='var(--moov-gray)'">
+                                            <i class="bi {{ $icon }} fs-5"></i>
+                                            <span class="text-truncate" style="max-width: 180px; color: var(--moov-blue);" title="{{ $fichier['nom'] }}">{{ $fichier['nom'] }}</span>
+                                            @if ($taille)
+                                                <span class="text-muted" style="font-size: 0.72rem;">{{ $taille }}</span>
+                                            @endif
+                                            <i class="bi bi-download ms-1" style="color: var(--moov-orange); font-size: 0.8rem;"></i>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            <div class="small text-muted">
+                                <i class="bi bi-paperclip me-1"></i>Aucun fichier joint.
+                            </div>
+                        @endif
+                    </div>
 
                     {{-- Métadonnées --}}
                     <div class="mt-4 pt-3 d-flex gap-3"

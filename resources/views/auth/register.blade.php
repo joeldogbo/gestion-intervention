@@ -50,11 +50,10 @@
 
         <div class="mb-3">
             <label class="form-label fw-bold small">Type de compte <span class="text-danger">*</span></label>
-            <select name="type_contrat" class="form-select" required>
+            <select name="type_compte" class="form-select" required>
                 <option value="">Choisir...</option>
-                <option value="prepaye" {{ old('type_contrat') === 'prepaye' ? 'selected' : '' }}>📱 Prépayé</option>
-                <option value="postpaye" {{ old('type_contrat') === 'postpaye' ? 'selected' : '' }}>📄 Postpayé</option>
-                <option value="entreprise" {{ old('type_contrat') === 'entreprise' ? 'selected' : '' }}>🏢 Entreprise</option>
+                <option value="particulier" {{ old('type_compte') === 'particulier' ? 'selected' : '' }}>👤 Particulier</option>
+                <option value="entreprise" {{ old('type_compte') === 'entreprise' ? 'selected' : '' }}>🏢 Entreprise</option>
             </select>
         </div>
 

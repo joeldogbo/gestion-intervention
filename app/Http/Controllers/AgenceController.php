@@ -37,15 +37,15 @@ class AgenceController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nom'     => 'required|string|max:100|unique:agences,nom',
-            'adresse' => 'required|string|max:255',
-            'ville'   => 'required|string|max:100',
+            'nom'               => 'required|string|max:100|unique:agences,nom',
+            'adresse'           => 'required|string|max:255',
+            'ville'             => 'required|string|max:100',
         ]);
 
         Agence::create($validated);
 
         return redirect()->route('agences.index')
-                         ->with('success', 'Agence créée avec succès.');
+                         ->with('success', 'Secteur créé avec succès.');
     }
 
     /**
@@ -71,15 +71,15 @@ class AgenceController extends Controller
     public function update(Request $request, Agence $agence)
     {
         $validated = $request->validate([
-            'nom'     => 'required|string|max:100|unique:agences,nom,' . $agence->id,
-            'adresse' => 'required|string|max:255',
-            'ville'   => 'required|string|max:100',
+            'nom'               => 'required|string|max:100|unique:agences,nom,' . $agence->id,
+            'adresse'           => 'required|string|max:255',
+            'ville'             => 'required|string|max:100',
         ]);
 
         $agence->update($validated);
 
         return redirect()->route('agences.index')
-                         ->with('success', 'Agence mise à jour avec succès.');
+                         ->with('success', 'Secteur mis à jour avec succès.');
     }
 
     /**

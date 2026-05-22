@@ -106,12 +106,22 @@
                             <div class="col-sm-6">
                                 <div class="d-flex align-items-start gap-3">
                                     <div class="info-icon flex-shrink-0">
-                                        <i class="bi bi-building text-orange"></i>
+                                        <i class="bi bi-geo-alt-fill text-orange"></i>
                                     </div>
                                     <div>
-                                        <div class="small text-secondary text-uppercase mb-1">Agence</div>
-                                        <div class="text-dark fw-medium">{{ $ticket->agence->nom }}</div>
-                                        <div class="small text-secondary">{{ $ticket->agence->ville }}</div>
+                                        <div class="small text-secondary text-uppercase mb-1">Localisation</div>
+                                        @if ($ticket->localisation)
+                                            @php $isUrl = str_starts_with($ticket->localisation, 'http'); @endphp
+                                            @if ($isUrl)
+                                                <a href="{{ $ticket->localisation }}" target="_blank" class="text-dark fw-medium text-decoration-none">
+                                                    <i class="bi bi-map me-1 text-orange"></i>Voir sur Maps
+                                                </a>
+                                            @else
+                                                <div class="text-dark fw-medium">{{ $ticket->localisation }}</div>
+                                            @endif
+                                        @else
+                                            <span class="text-secondary fst-italic">— Non renseigné —</span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -203,7 +213,53 @@
                         @endforelse
 
                         {{-- Formulaire client --}}
-                        @if ($ticket->statut !== 'clos')
+                        @if ($ticket->statut === 'resolu')
+                            {{-- ==> Ticket résolu : confirmation client <== --}}
+                            <hr class="my-4" style="border-color:var(--moov-gray);">
+                            <div class="p-3 rounded-3 mb-3" style="background:rgba(25,135,84,0.06);border-left:4px solid #198754;">
+                                <div class="fw-semibold text-success mb-1">
+                                    <i class="bi bi-patch-check-fill me-1"></i>Votre problème a-t-il été résolu ?
+                                </div>
+                                <div class="small text-secondary">Notre technicien a clôturé votre dossier. Confirmez-vous que tout fonctionne correctement ?</div>
+                            </div>
+                            <div class="d-flex gap-3 flex-wrap">
+                                {{-- OUI : clôturer le ticket --}}
+                                <form method="POST" action="{{ route('tickets.statut', $ticket) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="statut" value="clos">
+                                    <button type="submit" class="btn btn-success px-4">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Oui, tout est résolu
+                                    </button>
+                                </form>
+                                {{-- NON : afficher le champ de commentaire --}}
+                                <button type="button" class="btn btn-outline-danger px-4" onclick="document.getElementById('bloc-non-resolu').classList.toggle('d-none')">
+                                    <i class="bi bi-x-circle me-1"></i>Non, j'ai encore un problème
+                                </button>
+                            </div>
+                            {{-- Champ commentaire si NON --}}
+                            <div id="bloc-non-resolu" class="d-none mt-3">
+                                <form method="POST" action="{{ route('suivis.store', $ticket) }}">
+                                    @csrf
+                                    <input type="hidden" name="reouverture" value="1">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold text-blue">
+                                            <i class="bi bi-chat-dots-fill text-orange me-1"></i>Décrivez le problème persistant :
+                                        </label>
+                                        <textarea name="contenu" rows="3"
+                                            class="form-control form-control-moov @error('contenu') is-invalid @enderror"
+                                            placeholder="Ex : La connexion est toujours coupée dans mon secteur..." required>{{ old('contenu') }}</textarea>
+                                        @error('contenu')
+                                            <div class="invalid-feedback d-flex align-items-center gap-1 mt-1">
+                                                <i class="bi bi-exclamation-circle-fill text-danger"></i>{{ $message }}
+                                            </div>
+                                        @enderror
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-send me-1"></i>Signaler le problème persistant
+                                    </button>
+                                </form>
+                            </div>
+                        @elseif ($ticket->statut !== 'clos')
                             <hr class="my-4" style="border-color:var(--moov-gray);">
                             <h6 class="fw-semibold text-blue mb-3">
                                 <i class="bi bi-reply text-orange me-1"></i>Ajouter une précision
@@ -307,9 +363,12 @@
                             Pour toute urgence, contactez directement notre service client :
                         </p>
                         <div class="d-flex flex-column gap-2">
-                            <a href="tel:800" class="btn btn-outline-orange btn-sm text-start">
-                                <i class="bi bi-telephone-fill me-2"></i>Appeler le 1010 (gratuit)
-                            </a>
+                            {{-- Bouton d'appel masqué si le ticket est résolu --}}
+                            @if ($ticket->statut !== 'resolu' && $ticket->statut !== 'clos')
+                                <a href="tel:1010" class="btn btn-outline-orange btn-sm text-start">
+                                    <i class="bi bi-telephone-fill me-2"></i>Appeler le 1010 (gratuit)
+                                </a>
+                            @endif
                             <a href="{{ route('tickets.create') }}" class="btn btn-moov btn-sm">
                                 <i class="bi bi-plus-circle me-2"></i>Nouvelle demande
                             </a>

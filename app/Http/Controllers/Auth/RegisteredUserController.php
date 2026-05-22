@@ -25,7 +25,7 @@ class RegisteredUserController extends Controller
             'email'        => ['required', 'email', 'unique:users'],
             'telephone'    => ['nullable', 'string', 'max:20'],
             'numero_moov'  => ['nullable', 'string', 'max:20'],
-            'type_contrat' => ['required', 'in:prepaye,postpaye,entreprise'],
+            'type_compte'  => ['required', 'in:particulier,entreprise'],
             'agence_id'    => ['required', 'exists:agences,id'],
             'password'     => ['required', 'confirmed', 'min:8'],
         ]);
@@ -35,7 +35,7 @@ class RegisteredUserController extends Controller
             'email'        => $request->email,
             'telephone'    => $request->telephone,
             'numero_moov'  => $request->numero_moov,
-            'type_contrat' => $request->type_contrat,
+            'type_compte'  => $request->type_compte,
             'agence_id'    => $request->agence_id,
             'role'         => 'client', // tout inscrit public est client
             'password'     => Hash::make($request->password),

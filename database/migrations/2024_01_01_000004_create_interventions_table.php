@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('interventions', function (Blueprint $table) {
             $table->id();
-            $table->text('description');
             $table->dateTime('date_debut');
             $table->dateTime('date_fin')->nullable();
-            // Rapport technique de l'intervention
+            // Rapport : texte libre + fichiers joints (PDF, images)
             $table->text('rapport')->nullable();
+            $table->json('rapport_fichiers')->nullable();
             // Ticket parent
             $table->foreignId('ticket_id')->constrained('tickets')->cascadeOnDelete();
             // Technicien responsable de l'intervention

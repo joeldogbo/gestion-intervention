@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('telephone', 20)->nullable();
             // Champs spécifiques aux clients externes
             $table->string('numero_moov', 20)->nullable();  // numéro Moov du client
-            $table->enum('type_contrat', ['prepaye', 'postpaye', 'entreprise'])->nullable();
+            $table->enum('type_compte', ['particulier', 'entreprise'])->nullable();
             $table->string('numero_client')->nullable()->unique(); // ID client Moov
             $table->foreignId('agence_id')->nullable()->constrained('agences')->nullOnDelete();
             $table->rememberToken();

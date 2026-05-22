@@ -22,7 +22,7 @@
                 </div>
 
                 <div class="card-body p-4">
-                    <form method="POST" action="{{ route('interventions.update', $intervention) }}">
+                    <form method="POST" action="{{ route('interventions.update', $intervention) }}" enctype="multipart/form-data">
                         @csrf @method('PUT')
 
                         {{-- Ticket concerné (affichage seulement) --}}
@@ -57,27 +57,6 @@
                             </div>
                         </div>
 
-                        {{-- Description de l'intervention --}}
-                        <div class="mb-4">
-                            <label for="description" class="form-label">
-                                <i class="bi bi-chat-dots me-1" style="color: var(--moov-orange);"></i>
-                                Description de l'intervention <span class="text-danger">*</span>
-                            </label>
-                            <textarea name="description" id="description" rows="4"
-                                class="form-control @error('description') is-invalid @enderror"
-                                placeholder="Décrivez les actions techniques réalisées ou à réaliser..." required>{{ old('description', $intervention->description) }}</textarea>
-                            @error('description')
-                                <div class="invalid-feedback d-flex align-items-center gap-1 mt-1">
-                                    <i class="bi bi-exclamation-circle-fill" style="color: #D63031;"></i>
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                            <div class="form-text">
-                                <i class="bi bi-info-circle me-1" style="color: var(--moov-blue);"></i>
-                                Détaillez les opérations techniques effectuées
-                            </div>
-                        </div>
-
                         {{-- Technicien responsable --}}
                         @if (auth()->user()->isAdmin())
                             <div class="mb-4">
@@ -91,7 +70,6 @@
                                     @foreach ($techniciens as $tech)
                                         <option value="{{ $tech->id }}"
                                             {{ old('technicien_id', $intervention->technicien_id) == $tech->id ? 'selected' : '' }}>
-                                            <i class="bi bi-person-fill me-1" style="color: var(--moov-blue);"></i>
                                             {{ $tech->name }}
                                         </option>
                                     @endforeach
@@ -177,27 +155,78 @@
                             </div>
                         </div>
 
-                        {{-- Rapport technique --}}
+                        {{-- ===== RAPPORT (texte + fichiers) ===== --}}
                         <div class="mb-4">
-                            <label for="rapport" class="form-label">
-                                <i class="bi bi-file-text me-1" style="color: var(--moov-orange);"></i>
-                                Rapport technique
+                            <label class="form-label fw-semibold" style="color: var(--moov-blue);">
+                                <i class="bi bi-file-earmark-text me-1" style="color: var(--moov-orange);"></i>
+                                Rapport d'intervention
                             </label>
-                            <textarea name="rapport" id="rapport" rows="3" class="form-control @error('rapport') is-invalid @enderror"
-                                placeholder="Compte-rendu de l'intervention, résultats obtenus, recommandations...">{{ old('rapport', $intervention->rapport) }}</textarea>
+
+                            {{-- Texte libre --}}
+                            <textarea name="rapport" id="rapport" rows="5"
+                                class="form-control @error('rapport') is-invalid @enderror mb-3"
+                                placeholder="Rédigez ici le compte-rendu de l'intervention...">{{ old('rapport', $intervention->rapport) }}</textarea>
                             @error('rapport')
                                 <div class="invalid-feedback d-flex align-items-center gap-1 mt-1">
                                     <i class="bi bi-exclamation-circle-fill" style="color: #D63031;"></i>
                                     {{ $message }}
                                 </div>
                             @enderror
-                            <div class="form-text">
-                                <i class="bi bi-info-circle me-1" style="color: var(--moov-blue);"></i>
-                                Ajoutez un compte-rendu détaillé de l'intervention
+
+                            {{-- Fichiers existants --}}
+                            @if (!empty($intervention->rapport_fichiers))
+                                <div class="mb-3">
+                                    <div class="small fw-semibold mb-2" style="color: var(--moov-blue);">
+                                        <i class="bi bi-paperclip me-1"></i>Fichiers joints actuels
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach ($intervention->rapport_fichiers as $index => $fichier)
+                                            @php
+                                                $isPdf = str_contains($fichier['type'] ?? '', 'pdf');
+                                                $icon = $isPdf ? 'bi-file-earmark-pdf text-danger' : 'bi-image text-success';
+                                                $url = asset('storage/' . $fichier['chemin']);
+                                            @endphp
+                                            <div class="d-flex align-items-center gap-2 p-2"
+                                                style="background: var(--moov-light); border: 1px solid var(--moov-gray); border-radius: 10px; font-size: 0.82rem;">
+                                                <i class="bi {{ $icon }} fs-5"></i>
+                                                <a href="{{ $url }}" target="_blank"
+                                                    class="text-truncate text-decoration-none"
+                                                    style="max-width:180px; color: var(--moov-blue);"
+                                                    title="{{ $fichier['nom'] }}">{{ $fichier['nom'] }}</a>
+                                                <label class="d-flex align-items-center gap-1 ms-1 text-danger small mb-0" style="cursor:pointer;">
+                                                    <input type="checkbox" name="supprimer_fichiers[]"
+                                                        value="{{ $index }}" class="form-check-input mt-0" style="cursor:pointer;">
+                                                    Suppr.
+                                                </label>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1" style="color:var(--moov-orange);"></i>
+                                        Cochez "Suppr." pour retirer un fichier lors de la sauvegarde.
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- Ajouter de nouveaux fichiers --}}
+                            <div id="drop-zone"
+                                style="border: 2px dashed var(--moov-gray); border-radius: 14px; padding: 22px; text-align: center; cursor: pointer; transition: all 0.25s ease; background: var(--moov-light);"
+                                onclick="document.getElementById('rapport_fichiers_new').click()"
+                                ondragover="event.preventDefault(); this.style.borderColor='var(--moov-orange)'; this.style.background='rgba(255,107,0,0.05)';"
+                                ondragleave="this.style.borderColor='var(--moov-gray)'; this.style.background='var(--moov-light)';"
+                                ondrop="handleDrop(event)">
+                                <i class="bi bi-cloud-upload" style="font-size: 1.8rem; color: var(--moov-orange);"></i>
+                                <div class="mt-1 fw-semibold small" style="color: var(--moov-blue);">Ajouter des fichiers</div>
+                                <div class="small text-muted">PDF, JPG, PNG, GIF, WEBP — max 10 Mo</div>
                             </div>
+                            <input type="file" name="rapport_fichiers_new[]" id="rapport_fichiers_new"
+                                multiple accept=".pdf,.jpg,.jpeg,.png,.gif,.webp"
+                                class="d-none" onchange="previewFiles(this.files)">
+
+                            <div id="fichiers-preview" class="mt-3 d-flex flex-wrap gap-2"></div>
                         </div>
 
-                        {{-- Statut actuel (informations) --}}
+                        {{-- Statut actuel --}}
                         <div class="mb-4 p-3" style="background-color: rgba(0, 51, 160, 0.05); border-radius: 12px;">
                             <div class="d-flex align-items-center gap-3">
                                 <div
@@ -274,18 +303,13 @@
 
 @push('scripts')
     <script>
-        // Validation personnalisée : date_fin ne peut pas être antérieure à date_debut
+        // Validation des dates
         document.getElementById('date_debut').addEventListener('change', function() {
             const dateDebut = this.value;
             const dateFin = document.getElementById('date_fin');
-
-            if (dateFin.value && dateFin.value < dateDebut) {
-                dateFin.value = '';
-            }
-
+            if (dateFin.value && dateFin.value < dateDebut) dateFin.value = '';
             dateFin.min = dateDebut;
         });
-
         document.getElementById('date_fin').addEventListener('change', function() {
             const dateDebut = document.getElementById('date_debut').value;
             if (dateDebut && this.value < dateDebut) {
@@ -293,13 +317,51 @@
                 alert('⚠️ La date de fin ne peut pas être antérieure à la date de début.');
             }
         });
-
-        // Initialiser le min de date_fin si date_debut a déjà une valeur
         document.addEventListener('DOMContentLoaded', function() {
             const dateDebut = document.getElementById('date_debut').value;
-            if (dateDebut) {
-                document.getElementById('date_fin').min = dateDebut;
-            }
+            if (dateDebut) document.getElementById('date_fin').min = dateDebut;
         });
+
+        // ===== GESTION NOUVEAUX FICHIERS =====
+        let selectedFiles = [];
+
+        function previewFiles(files) {
+            for (const f of files) selectedFiles.push(f);
+            renderPreview();
+            syncInput();
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const dz = document.getElementById('drop-zone');
+            dz.style.borderColor = 'var(--moov-gray)';
+            dz.style.background = 'var(--moov-light)';
+            previewFiles(e.dataTransfer.files);
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            renderPreview();
+            syncInput();
+        }
+
+        function syncInput() {
+            const dt = new DataTransfer();
+            selectedFiles.forEach(f => dt.items.add(f));
+            document.getElementById('rapport_fichiers_new').files = dt.files;
+        }
+
+        function renderPreview() {
+            const container = document.getElementById('fichiers-preview');
+            container.innerHTML = '';
+            selectedFiles.forEach(function(f, i) {
+                const isPdf = f.type === 'application/pdf';
+                const icon  = isPdf ? 'bi-file-earmark-pdf text-danger' : 'bi-image text-success';
+                const div   = document.createElement('div');
+                div.style.cssText = 'display:flex;align-items:center;gap:8px;background:var(--moov-light);border:1px solid var(--moov-gray);border-radius:10px;padding:8px 12px;font-size:0.82rem;max-width:260px;';
+                div.innerHTML = `<i class="bi ${icon} fs-5"></i><span class="text-truncate flex-fill" title="${f.name}">${f.name}</span><button type="button" onclick="removeFile(${i})" style="background:none;border:none;color:#dc3545;cursor:pointer;padding:0;font-size:1rem;" title="Supprimer">×</button>`;
+                container.appendChild(div);
+            });
+        }
     </script>
 @endpush

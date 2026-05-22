@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Agences')
-@section('page-title', 'Gestion des agences')
-@section('page-subtitle', 'Liste et gestion des agences Moov Africa CI')
+@section('title', 'Secteurs')
+@section('page-title', 'Gestion des secteurs')
+@section('page-subtitle', 'Liste et gestion des secteurs Moov Africa CI')
 
 @section('content')
 
@@ -15,7 +15,7 @@
                         <i class="bi bi-building text-orange fs-3"></i>
                     </div>
                     <div>
-                        <span class="stat-label text-uppercase small text-secondary">Total agences</span>
+                        <span class="stat-label text-uppercase small text-secondary">Total secteurs</span>
                         <h3 class="stat-number text-blue fw-bold mb-0">{{ $agences->total() }}</h3>
                     </div>
                 </div>
@@ -59,9 +59,9 @@
                 <div class="icon-circle bg-orange-light">
                     <i class="bi bi-building text-orange"></i>
                 </div>
-                <h5 class="fw-semibold text-blue mb-0">Liste des agences</h5>
+                <h5 class="fw-semibold text-blue mb-0">Liste des secteurs</h5>
                 <span class="badge bg-orange ms-2 px-3 py-2 text-white rounded-pill">{{ $agences->count() }}
-                    agence(s)</span>
+                    secteur(s)</span>
             </div>
             <a href="{{ route('agences.create') }}" class="btn btn-moov btn-sm">
                 <i class="bi bi-plus-lg me-1"></i>
@@ -76,11 +76,11 @@
                     <div class="empty-state-icon mx-auto mb-3">
                         <i class="bi bi-building text-orange fs-1"></i>
                     </div>
-                    <h6 class="text-blue fw-semibold mb-2">Aucune agence</h6>
-                    <p class="text-secondary small mb-3">Commencez par créer votre première agence</p>
+                    <h6 class="text-blue fw-semibold mb-2">Aucun secteur</h6>
+                    <p class="text-secondary small mb-3">Commencez par créer votre premier secteur</p>
                     <a href="{{ route('agences.create') }}" class="btn btn-moov btn-sm">
                         <i class="bi bi-plus-lg me-1"></i>
-                        Créer une agence
+                        Créer un secteur
                     </a>
                 </div>
             @else
@@ -89,7 +89,7 @@
                         <thead class="bg-light">
                             <tr>
                                 <th class="text-blue text-uppercase small fw-semibold px-4" style="width: 60px;">#</th>
-                                <th class="text-blue text-uppercase small fw-semibold">Nom de l'agence</th>
+                                <th class="text-blue text-uppercase small fw-semibold">Nom du secteur</th>
                                 <th class="text-blue text-uppercase small fw-semibold">Adresse</th>
                                 <th class="text-blue text-uppercase small fw-semibold">Ville</th>
                                 <th class="text-blue text-uppercase small fw-semibold text-center">Utilisateurs</th>
@@ -174,7 +174,7 @@
                     <div class="d-flex align-items-center justify-content-between px-4 py-3 border-top">
                         <div class="small text-secondary">
                             Affichage de {{ $agences->firstItem() }} à {{ $agences->lastItem() }} sur
-                            {{ $agences->total() }} agences
+                            {{ $agences->total() }} secteurs
                         </div>
                         <div>
                             {{ $agences->links() }}

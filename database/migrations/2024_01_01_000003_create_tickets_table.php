@@ -30,6 +30,7 @@ return new class extends Migration
             $table->foreignId('client_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('technicien_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('agence_id')->constrained('agences')->cascadeOnDelete();
+            $table->string('localisation')->nullable();
             $table->timestamp('resolu_le')->nullable();
             $table->timestamps();
             $table->softDeletes();

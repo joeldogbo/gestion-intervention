@@ -62,7 +62,7 @@ class ProfileController extends Controller
         // Champs supplémentaires pour les clients
         if ($user->isClient()) {
             $rules['numero_moov']  = ['nullable', 'string', 'max:20'];
-            $rules['type_contrat'] = ['required', 'in:prepaye,postpaye,entreprise'];
+            $rules['type_compte']  = ['required', 'in:particulier,entreprise'];
             $rules['agence_id']    = ['required', 'exists:agences,id'];
         }
 

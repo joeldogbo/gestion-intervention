@@ -211,9 +211,9 @@
             opacity: 1;
         }
 
-        /* BOUTON HAMBURGER */
+        /* BOUTON HAMBURGER — toujours visible */
         #sidebarToggle {
-            display: none;
+            display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
@@ -253,6 +253,68 @@
 
         #sidebarToggle.open .hbar:nth-child(3) {
             transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* ===== SIDEBAR COLLAPSED (desktop) ===== */
+        body.sidebar-collapsed #sidebar {
+            width: 68px;
+        }
+
+        body.sidebar-collapsed #sidebar .brand-name,
+        body.sidebar-collapsed #sidebar .brand-sub,
+        body.sidebar-collapsed #sidebar .nav-link span,
+        body.sidebar-collapsed #sidebar .nav-link .badge,
+        body.sidebar-collapsed #sidebar .nav-section-title,
+        body.sidebar-collapsed #sidebar .sidebar-user .user-name,
+        body.sidebar-collapsed #sidebar .sidebar-user .user-role,
+        body.sidebar-collapsed #sidebar .logout-btn span,
+        body.sidebar-collapsed #sidebar .sidebar-user .logout-btn {
+            display: none !important;
+        }
+
+        body.sidebar-collapsed #sidebar .sidebar-header {
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        body.sidebar-collapsed #sidebar .nav-link {
+            justify-content: center;
+            margin: 2px 8px;
+            padding: 10px;
+            position: relative;
+        }
+
+        body.sidebar-collapsed #sidebar .nav-link i {
+            width: auto;
+        }
+
+        body.sidebar-collapsed #sidebar .nav-link[data-label]:hover::after {
+            content: attr(data-label);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--moov-blue-dark);
+            color: white;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+            z-index: 2000;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+            pointer-events: none;
+        }
+
+        body.sidebar-collapsed #sidebar .sidebar-user {
+            padding: 14px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.sidebar-collapsed #main-content {
+            margin-left: 68px !important;
         }
 
         /* MAIN CONTENT */
@@ -826,19 +888,54 @@
             color: #888;
         }
 
-        /* RESPONSIVE HAMBURGER */
+        /* ===== RESPONSIVE MOBILE (≤ 991px) ===== */
         @media (max-width: 991px) {
-            #sidebarToggle {
-                display: flex;
-            }
-
+            /* Sur mobile la sidebar se cache complètement */
             #sidebar {
                 transform: translateX(-100%);
+                width: var(--sidebar-width) !important;
             }
 
             #sidebar.sidebar-open {
                 transform: translateX(0);
                 box-shadow: 8px 0 40px rgba(0, 0, 0, 0.22);
+            }
+
+            /* Annuler le collapsed sur mobile */
+            body.sidebar-collapsed #sidebar {
+                width: var(--sidebar-width) !important;
+            }
+
+            body.sidebar-collapsed #main-content {
+                margin-left: 0 !important;
+            }
+
+            /* Afficher tous les textes sur mobile même si collapsed */
+            body.sidebar-collapsed #sidebar .brand-name,
+            body.sidebar-collapsed #sidebar .brand-sub,
+            body.sidebar-collapsed #sidebar .nav-link span,
+            body.sidebar-collapsed #sidebar .nav-link .badge,
+            body.sidebar-collapsed #sidebar .nav-section-title,
+            body.sidebar-collapsed #sidebar .sidebar-user .user-name,
+            body.sidebar-collapsed #sidebar .sidebar-user .user-role,
+            body.sidebar-collapsed #sidebar .sidebar-user .logout-btn {
+                display: block !important;
+            }
+
+            body.sidebar-collapsed #sidebar .sidebar-user {
+                padding: 18px 20px;
+                justify-content: flex-start;
+            }
+
+            body.sidebar-collapsed #sidebar .sidebar-header {
+                padding: 24px 20px;
+                justify-content: flex-start;
+            }
+
+            body.sidebar-collapsed #sidebar .nav-link {
+                justify-content: flex-start;
+                margin: 2px 12px;
+                padding: 10px 16px;
             }
 
             #main-content {
@@ -860,7 +957,7 @@
 
         @media (max-width: 575px) {
             #sidebar {
-                width: min(260px, 84vw);
+                width: min(260px, 84vw) !important;
             }
 
             .topbar-username {
@@ -910,37 +1007,35 @@
 
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-                    href="{{ route('dashboard') }}">
+                    href="{{ route('dashboard') }}" data-label="Tableau de bord">
                     <i class="bi bi-speedometer2"></i><span>Tableau de bord</span>
                 </a>
             </li>
 
             <div class="nav-section-title">Helpdesk</div>
 
+            @if (auth()->user()->isClient() || auth()->user()->isAdmin())
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('tickets.*') ? 'active' : '' }}"
-                    href="{{ route('tickets.index') }}">
+                    href="{{ route('tickets.index') }}" data-label="{{ auth()->user()->isClient() ? 'Mes demandes' : 'Tickets' }}">
                     <i class="bi bi-ticket-detailed"></i>
                     <span>{{ auth()->user()->isClient() ? 'Mes demandes' : 'Tickets' }}</span>
                     @php
                         $nbNouveaux = auth()->user()->isAdmin()
                             ? \App\Models\Ticket::where('statut', 'nouveau')->count()
-                            : (auth()->user()->isTechnicien()
-                                ? \App\Models\Ticket::where('statut', 'nouveau')
-                                    ->where('technicien_id', auth()->id())
-                                    ->count()
-                                : 0);
+                            : 0;
                     @endphp
                     @if ($nbNouveaux > 0)
                         <span class="badge">{{ $nbNouveaux }}</span>
                     @endif
                 </a>
             </li>
+            @endif
 
             @if (auth()->user()->isAdmin() || auth()->user()->isTechnicien())
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('interventions.*') ? 'active' : '' }}"
-                        href="{{ route('interventions.index') }}">
+                        href="{{ route('interventions.index') }}" data-label="Interventions">
                         <i class="bi bi-wrench-adjustable-circle"></i><span>Interventions</span>
                     </a>
                 </li>
@@ -949,7 +1044,7 @@
             @if (auth()->user()->isInternal())
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"
-                        href="{{ route('reports.index') }}">
+                        href="{{ route('reports.index') }}" data-label="Rapports">
                         <i class="bi bi-bar-chart-line"></i><span>Rapports</span>
                     </a>
                 </li>
@@ -959,13 +1054,13 @@
                 <div class="nav-section-title">Administration</div>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
-                        href="{{ route('users.index') }}">
+                        href="{{ route('users.index') }}" data-label="Utilisateurs">
                         <i class="bi bi-people"></i><span>Utilisateurs</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('agences.*') ? 'active' : '' }}"
-                        href="{{ route('agences.index') }}">
+                        href="{{ route('agences.index') }}" data-label="Agences">
                         <i class="bi bi-building"></i><span>Agences</span>
                     </a>
                 </li>
@@ -1016,10 +1111,6 @@
                     <a href="{{ route('tickets.create') }}" class="btn btn-sm btn-moov">
                         <i class="bi bi-plus-lg"></i><span class="btn-label">Nouvelle demande</span>
                     </a>
-                @elseif(auth()->user()->isInternal())
-                    <a href="{{ route('tickets.create') }}" class="btn btn-sm btn-moov">
-                        <i class="bi bi-plus-lg"></i><span class="btn-label">Nouveau ticket</span>
-                    </a>
                 @endif
 
                 <!-- Cloche notifications -->
@@ -1051,15 +1142,36 @@
                     </div>
                 </div>
 
-                <!-- Utilisateur → clic sur avatar redirige vers profil -->
-                <a href="{{ route('profile.show') }}" class="d-flex align-items-center gap-2 text-decoration-none"
-                    title="Mon profil">
-                    <div class="user-avatar-small"><i class="bi bi-person-fill"></i></div>
-                    <div class="topbar-username d-none d-md-block">
-                        <div class="user-name-small">{{ auth()->user()->name }}</div>
-                        <div class="user-agence">{{ auth()->user()->agence?->nom ?? '—' }}</div>
-                    </div>
-                </a>
+                <!-- Utilisateur → dropdown profil / déconnexion -->
+                <div class="dropdown" id="user-dropdown-wrapper">
+                    <button class="d-flex align-items-center gap-2 text-decoration-none bg-transparent border-0 p-0"
+                            id="userDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false"
+                            style="cursor:pointer;" title="Mon compte">
+                        <div class="user-avatar-small"><i class="bi bi-person-fill"></i></div>
+                        <div class="topbar-username d-none d-md-block" style="text-align:left;">
+                            <div class="user-name-small">{{ auth()->user()->name }}</div>
+                            <div class="user-agence">{{ auth()->user()->agence?->nom ?? '—' }}</div>
+                        </div>
+                        <i class="bi bi-chevron-down d-none d-md-inline" style="font-size:0.7rem;color:var(--moov-text-light);"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2"
+                        style="border-radius:14px;min-width:190px;overflow:hidden;" aria-labelledby="userDropdownBtn">
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{{ route('profile.show') }}">
+                                <i class="bi bi-person-circle text-orange"></i> Mon profil
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger">
+                                    <i class="bi bi-box-arrow-right"></i> Déconnexion
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
 
             </div>
         </div>
@@ -1107,64 +1219,108 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @stack('scripts')
     <script>
         /* ============================================================
-           HAMBURGER — SIDEBAR RESPONSIVE
+           HAMBURGER — SIDEBAR RESPONSIVE UNIVERSEL
+           - Desktop (>991px) : toggle collapsed (icônes) / expanded
+           - Mobile  (≤991px) : slide-in avec overlay
         ============================================================ */
         (function() {
-            var toggle = document.getElementById('sidebarToggle');
+            var toggle  = document.getElementById('sidebarToggle');
             var sidebar = document.getElementById('sidebar');
             var overlay = document.getElementById('sidebar-overlay');
+            var body    = document.body;
+            var MOBILE_BP = 991;
+            var SK = 'sidebarCollapsed'; // clé localStorage
+
             if (!toggle || !sidebar || !overlay) return;
 
-            function open() {
+            /* ---------- helpers mobiles ---------- */
+            function mobileOpen() {
                 sidebar.classList.add('sidebar-open');
                 toggle.classList.add('open');
                 toggle.setAttribute('aria-expanded', 'true');
                 overlay.classList.add('show');
                 requestAnimationFrame(function() {
-                    requestAnimationFrame(function() {
-                        overlay.classList.add('visible');
-                    });
+                    requestAnimationFrame(function() { overlay.classList.add('visible'); });
                 });
-                document.body.style.overflow = 'hidden';
+                body.style.overflow = 'hidden';
             }
 
-            function close() {
+            function mobileClose() {
                 sidebar.classList.remove('sidebar-open');
                 toggle.classList.remove('open');
                 toggle.setAttribute('aria-expanded', 'false');
                 overlay.classList.remove('visible');
-                setTimeout(function() {
-                    overlay.classList.remove('show');
-                }, 310);
-                document.body.style.overflow = '';
+                setTimeout(function() { overlay.classList.remove('show'); }, 310);
+                body.style.overflow = '';
             }
 
+            /* ---------- helpers desktop ---------- */
+            function desktopCollapse() {
+                body.classList.add('sidebar-collapsed');
+                toggle.classList.add('open');
+                toggle.setAttribute('aria-expanded', 'false');
+                try { localStorage.setItem(SK, '1'); } catch(e) {}
+            }
+
+            function desktopExpand() {
+                body.classList.remove('sidebar-collapsed');
+                toggle.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'true');
+                try { localStorage.removeItem(SK); } catch(e) {}
+            }
+
+            function isMobile() { return window.innerWidth <= MOBILE_BP; }
+
+            /* ---------- initialisation ---------- */
+            // Restaurer l'état desktop depuis localStorage
+            if (!isMobile()) {
+                try {
+                    if (localStorage.getItem(SK) === '1') desktopCollapse();
+                } catch(e) {}
+            }
+
+            /* ---------- clic hamburger ---------- */
             toggle.addEventListener('click', function(e) {
                 e.stopPropagation();
-                sidebar.classList.contains('sidebar-open') ? close() : open();
+                if (isMobile()) {
+                    // Mobile : slide-in / slide-out
+                    sidebar.classList.contains('sidebar-open') ? mobileClose() : mobileOpen();
+                } else {
+                    // Desktop : collapsed / expanded
+                    body.classList.contains('sidebar-collapsed') ? desktopExpand() : desktopCollapse();
+                }
             });
 
-            overlay.addEventListener('click', close);
+            /* ---------- overlay clic (mobile) ---------- */
+            overlay.addEventListener('click', mobileClose);
 
+            /* ---------- Echap (mobile) ---------- */
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && sidebar.classList.contains('sidebar-open')) close();
+                if (e.key === 'Escape' && isMobile() && sidebar.classList.contains('sidebar-open'))
+                    mobileClose();
             });
 
+            /* ---------- fermer menu mobile après clic lien ---------- */
             sidebar.querySelectorAll('.nav-link').forEach(function(link) {
                 link.addEventListener('click', function() {
-                    if (window.innerWidth <= 991) setTimeout(close, 160);
+                    if (isMobile()) setTimeout(mobileClose, 160);
                 });
             });
 
+            /* ---------- resize : nettoyer entre modes ---------- */
             var rt;
             window.addEventListener('resize', function() {
                 clearTimeout(rt);
                 rt = setTimeout(function() {
-                    if (window.innerWidth > 991) {
-                        close();
-                        document.body.style.overflow = '';
+                    if (!isMobile()) {
+                        // Passer en desktop : fermer l'overlay mobile proprement
+                        mobileClose();
+                    } else {
+                        // Passer en mobile : supprimer le collapsed desktop
+                        body.classList.remove('sidebar-collapsed');
                     }
                 }, 120);
             });

@@ -116,7 +116,7 @@
                                     Ticket</th>
                                 <th
                                     style="color: var(--moov-blue); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 16px 12px;">
-                                    Description</th>
+                                    Rapport</th>
                                 <th
                                     style="color: var(--moov-blue); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 16px 12px;">
                                     Technicien</th>
@@ -151,9 +151,17 @@
                                         </a>
                                     </td>
 
-                                    {{-- Description --}}
+                                    {{-- Rapport --}}
                                     <td style="padding: 16px 12px; color: var(--moov-text);">
-                                        <span style="font-size: 0.9rem;">{{ Str::limit($inter->description, 60) }}</span>
+                                        @if ($inter->rapport)
+                                            <span style="font-size: 0.9rem;">{{ Str::limit($inter->rapport, 60) }}</span>
+                                        @elseif (!empty($inter->rapport_fichiers))
+                                            <span style="font-size: 0.85rem; color: var(--moov-text-light);">
+                                                <i class="bi bi-paperclip me-1"></i>{{ count($inter->rapport_fichiers) }} fichier(s)
+                                            </span>
+                                        @else
+                                            <span style="font-size: 0.85rem; color: var(--moov-text-light); font-style: italic;">—</span>
+                                        @endif
                                     </td>
 
                                     {{-- Technicien --}}

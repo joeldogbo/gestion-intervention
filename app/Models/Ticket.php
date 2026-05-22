@@ -20,6 +20,7 @@ class Ticket extends Model
         'client_id',
         'technicien_id',
         'agence_id',
+        'localisation',
         'resolu_le',
     ];
 

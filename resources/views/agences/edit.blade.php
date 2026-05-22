@@ -1,9 +1,95 @@
-{{-- Ce fichier représente agences/create.blade.php --}}
+{{-- Ce fichier représente agences/edit.blade.php --}}
 @extends('layouts.app')
 
-@section('title', 'Nouvelle agence')
-@section('page-title', 'Créer une nouvelle agence')
-@section('page-subtitle', 'Ajout d\'une agence Moov Africa CI')
+@section('title', 'Modifier le secteur')
+@section('page-title', 'Modifier le secteur')
+@section('page-subtitle', 'Modification des informations du secteur')
+
+@section('content')
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex align-items-center gap-2 py-3 px-4">
+                    <div class="icon-circle bg-orange-light">
+                        <i class="bi bi-pencil text-orange"></i>
+                    </div>
+                    <h5 class="fw-semibold text-blue mb-0">Modifier le secteur</h5>
+                    <span class="badge bg-orange ms-2 px-3 py-2 text-white rounded-pill">Édition</span>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ route('agences.update', $agence) }}">
+                        @csrf @method('PUT')
+
+                        <div class="alert bg-blue-light text-blue d-flex align-items-center gap-2 mb-4 border-0 rounded-3">
+                            <i class="bi bi-info-circle-fill fs-5"></i>
+                            <div class="small">Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires</div>
+                        </div>
+
+                        {{-- Nom du secteur --}}
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-blue">
+                                <i class="bi bi-building me-1 text-orange"></i>
+                                Nom du secteur <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="nom"
+                                class="form-control form-control-moov @error('nom') is-invalid @enderror"
+                                value="{{ old('nom', $agence->nom) }}" placeholder="Ex: Secteur Abidjan Plateau" required>
+                            @error('nom')
+                                <div class="invalid-feedback d-flex align-items-center gap-1 mt-1">
+                                    <i class="bi bi-exclamation-circle-fill text-danger"></i>{{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        {{-- Adresse --}}
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-blue">
+                                <i class="bi bi-geo-alt me-1 text-orange"></i>
+                                Adresse <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="adresse"
+                                class="form-control form-control-moov @error('adresse') is-invalid @enderror"
+                                value="{{ old('adresse', $agence->adresse) }}" placeholder="Ex: Av. Botreau Roussel" required>
+                            @error('adresse')
+                                <div class="invalid-feedback d-flex align-items-center gap-1 mt-1">
+                                    <i class="bi bi-exclamation-circle-fill text-danger"></i>{{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        {{-- Ville --}}
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-blue">
+                                <i class="bi bi-pin-map me-1 text-orange"></i>
+                                Ville <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="ville"
+                                class="form-control form-control-moov @error('ville') is-invalid @enderror"
+                                value="{{ old('ville', $agence->ville) }}" placeholder="Ex: Abidjan" required>
+                            @error('ville')
+                                <div class="invalid-feedback d-flex align-items-center gap-1 mt-1">
+                                    <i class="bi bi-exclamation-circle-fill text-danger"></i>{{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        <div class="d-flex gap-3 pt-2">
+                            <button type="submit" class="btn btn-moov px-4">
+                                <i class="bi bi-save me-2"></i>Enregistrer
+                            </button>
+                            <a href="{{ route('agences.index') }}" class="btn btn-outline-secondary px-4" style="border-width:1.5px;">
+                                <i class="bi bi-x me-2"></i>Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+@endsection
 
 @section('content')
 

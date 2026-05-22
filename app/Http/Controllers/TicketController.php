@@ -61,18 +61,25 @@ class TicketController extends Controller
         $user = Auth::user();
 
         $rules = [
-            'titre'       => 'required|string|max:255',
-            'description' => 'required|string',
-            'categorie'   => 'required|in:reseau,recharge,internet,facturation,portabilite,autre',
-            'agence_id'   => 'required|exists:agences,id',
+            'titre'        => 'required|string|max:255',
+            'description'  => 'required|string',
+            'categorie'    => 'required|in:reseau,recharge,internet,facturation,portabilite,autre',
+            'localisation' => 'nullable|string|max:500',
+            'agence_id'    => 'nullable|exists:agences,id',
         ];
 
         if ($user->isInternal()) {
+            $rules['agence_id']    = 'required|exists:agences,id';
             $rules['priorite']      = 'required|in:faible,moyen,urgent,critique';
             $rules['technicien_id'] = 'nullable|exists:users,id';
         }
 
         $validated = $request->validate($rules);
+
+        // Pour un client : utilise son agence si non fournie
+        if ($user->isClient() && empty($validated['agence_id'])) {
+            $validated['agence_id'] = $user->agence_id ?? Agence::query()->value('id');
+        }
 
         $validated['client_id'] = $user->isClient() ? $user->id : $request->input('client_id', $user->id);
         $validated['statut']    = 'nouveau';

@@ -14,17 +14,18 @@ class Intervention extends Model
     use HasFactory;
 
     protected $fillable = [
-        'description',
         'date_debut',
         'date_fin',
         'rapport',
+        'rapport_fichiers',
         'ticket_id',
         'technicien_id',
     ];
 
     protected $casts = [
-        'date_debut' => 'datetime',
-        'date_fin'   => 'datetime',
+        'date_debut'       => 'datetime',
+        'date_fin'         => 'datetime',
+        'rapport_fichiers' => 'array',
     ];
 
     /**

@@ -138,10 +138,12 @@
                 <span class="badge bg-orange ms-2 px-3 py-2 text-white rounded-pill">{{ $tickets->count() }}
                     affiché(s)</span>
             </div>
-            <a href="{{ route('tickets.create') }}" class="btn btn-moov btn-sm">
-                <i class="bi bi-plus-lg me-1"></i>
-                Nouveau ticket
-            </a>
+            @if (auth()->user()->isClient())
+                <a href="{{ route('tickets.create') }}" class="btn btn-moov btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Nouvelle demande
+                </a>
+            @endif
         </div>
 
         {{-- Corps --}}
@@ -153,10 +155,12 @@
                     </div>
                     <h6 class="text-blue fw-semibold mb-2">Aucun ticket trouvé</h6>
                     <p class="text-secondary small mb-3">Aucun ticket ne correspond à vos critères de recherche</p>
-                    <a href="{{ route('tickets.create') }}" class="btn btn-moov btn-sm">
-                        <i class="bi bi-plus-lg me-1"></i>
-                        Créer un ticket
-                    </a>
+                    @if (auth()->user()->isClient())
+                        <a href="{{ route('tickets.create') }}" class="btn btn-moov btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Nouvelle demande
+                        </a>
+                    @endif
                 </div>
             @else
                 <div class="table-responsive">

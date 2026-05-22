@@ -70,10 +70,10 @@
                     </div>
                 @endif
 
-                @if($user->isClient() && $user->type_contrat)
+                @if($user->isClient() && $user->type_compte)
                     <div class="mt-1">
                         <span class="badge bg-orange-light text-orange rounded-pill px-2 py-1" style="font-size:0.7rem;">
-                            {{ $user->type_contrat_label }}
+                            {{ $user->type_compte_label }}
                         </span>
                     </div>
                 @endif
@@ -197,12 +197,11 @@
 
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small">Type de compte <span class="text-danger">*</span></label>
-                                <select name="type_contrat" class="form-select @error('type_contrat') is-invalid @enderror" required>
-                                    <option value="prepaye"    {{ old('type_contrat', $user->type_contrat) === 'prepaye'    ? 'selected' : '' }}>📱 Prépayé</option>
-                                    <option value="postpaye"   {{ old('type_contrat', $user->type_contrat) === 'postpaye'   ? 'selected' : '' }}>📄 Postpayé</option>
-                                    <option value="entreprise" {{ old('type_contrat', $user->type_contrat) === 'entreprise' ? 'selected' : '' }}>🏢 Entreprise</option>
+                                <select name="type_compte" class="form-select @error('type_compte') is-invalid @enderror" required>
+                                    <option value="particulier" {{ old('type_compte', $user->type_compte) === 'particulier' ? 'selected' : '' }}>👤 Particulier</option>
+                                    <option value="entreprise"  {{ old('type_compte', $user->type_compte) === 'entreprise'  ? 'selected' : '' }}>🏢 Entreprise</option>
                                 </select>
-                                @error('type_contrat')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                @error('type_compte')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="col-md-6">

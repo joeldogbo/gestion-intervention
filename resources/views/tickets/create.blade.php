@@ -101,24 +101,11 @@
                                 @enderror
                             </div>
 
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">
-                                    Votre agence / ville <span class="text-danger">*</span>
-                                </label>
-                                <select name="agence_id" class="form-select @error('agence_id') is-invalid @enderror"
-                                    required>
-                                    <option value="">Sélectionner votre ville...</option>
-                                    @foreach ($agences as $agence)
-                                        <option value="{{ $agence->id }}"
-                                            {{ old('agence_id', auth()->user()->agence_id) == $agence->id ? 'selected' : '' }}>
-                                            {{ $agence->ville }} — {{ $agence->nom }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('agence_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                            <x-maps-autocomplete
+                                name="localisation"
+                                label="Votre localisation"
+                                :required="true"
+                                placeholder="Ex: Cocody, Rue des Jardins, Abidjan..." />
 
                             <div class="d-flex gap-2">
                                 <button type="submit" class="btn btn-moov">

@@ -55,6 +55,21 @@ class SuiviController extends Controller
             }
         }
 
+        // Si le client signale que le problème persiste → réouverture du ticket
+        if ($user->isClient() && $request->boolean('reouverture') && $ticket->statut === 'resolu') {
+            $ticket->statut = 'en_cours';
+            $ticket->save();
+
+            Historique::create([
+                'action'          => 'modification_statut',
+                'description'     => 'Ticket réouvert par le client ' . $user->name . ' : problème non résolu',
+                'ancienne_valeur' => 'resolu',
+                'nouvelle_valeur' => 'en_cours',
+                'ticket_id'       => $ticket->id,
+                'user_id'         => Auth::id(),
+            ]);
+        }
+
         // Historique
         Historique::create([
             'action'      => 'commentaire',

@@ -18,7 +18,7 @@ class User extends Authenticatable
         'role',
         'telephone',
         'numero_moov',
-        'type_contrat',
+        'type_compte',
         'numero_client',
         'agence_id',
     ];
@@ -93,13 +93,12 @@ class User extends Authenticatable
         };
     }
 
-    public function getTypeContratLabelAttribute(): string
+    public function getTypeCompteLabelAttribute(): string
     {
-        return match ($this->type_contrat) {
-            'prepaye'    => 'Prépayé',
-            'postpaye'   => 'Postpayé',
-            'entreprise' => 'Entreprise',
-            default      => '—',
+        return match ($this->type_compte) {
+            'particulier' => '👤 Particulier',
+            'entreprise'  => '🏢 Entreprise',
+            default       => '—',
         };
     }
 }
